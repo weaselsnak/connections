@@ -1,383 +1,573 @@
 <!doctype html>
-<head>
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <style>
-
-        body {
-            place-items: center;
-            height: 100%;
-            display: grid;
-        }
-        #grid {
-            display: grid;
-            grid-template-columns: 87px 87px 87px 87px;
-            gap: 5px;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        #grid > div {
-            border-radius: 5px;
-            background-color: #efefe6;
-            padding-top: 1em;
-            padding-bottom: 1em;
-            color: black;
-            font-weight: bold;
-            text-align: center;
-            font-size: 14px;
-            user-select: none;
-            -moz-user-select: none;
-            -webkit-text-select: none;
-            -webkit-user-select: none;
-            cursor: pointer;
-            position: relative;
-            transition:
-                top 0.8s,
-                left 0.8s;
-            transition-timing-function: ease-in-out;
-            left: 0px;
-            top: 0px;
-        }
-
-        #grid > section {
-            display: none;
-            font-size: 14px;
-            grid-column: span 4;
-            border-radius: 5px;
-            text-align: center;
-            h3 {
-                margin-bottom: -3px;
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Connections</title>
+        <style>
+            body {
+                place-items: center;
+                height: 100%;
+                display: grid;
             }
-            p {
-                margin-top: -3px;
+            #grid {
+                display: grid;
+                grid-template-columns: 87px 87px 87px 87px;
+                gap: 5px;
             }
-        }
 
-        #grid > section.solution1 {
-            background-color: #f9df6d;
-        }
+            * {
+                box-sizing: border-box;
+            }
 
-        #grid > section.solution2 {
-            background-color: #a0c35a;
-        }
+            #grid > div {
+                border-radius: 5px;
+                background-color: #efefe6;
+                padding-top: 1em;
+                padding-bottom: 1em;
+                color: black;
+                font-weight: bold;
+                text-align: center;
+                font-size: 14px;
+                user-select: none;
+                -moz-user-select: none;
+                -webkit-text-select: none;
+                -webkit-user-select: none;
+                cursor: pointer;
+                position: relative;
+                transition:
+                    top 0.8s,
+                    left 0.8s;
+                transition-timing-function: ease-in-out;
+                left: 0px;
+                top: 0px;
+            }
 
-        #grid > section.solution3 {
-            background-color: #b0c4ef;
-        }
+            #grid > div.solved {
+                display: none;
+            }
 
-        #grid > section.solution4 {
-            background-color: #ba81c5;
-        }
+            #grid > section {
+                font-size: 14px;
+                grid-column: span 4;
+                border-radius: 5px;
+                text-align: center;
+                h3 {
+                    margin-bottom: -3px;
+                }
+                p {
+                    margin-top: -3px;
+                }
+            }
 
-        #grid div.highlighted {
-            background: #5a594e;
-        }
+            #grid > section.solution1 {
+                background-color: #f9df6d;
+            }
 
+            #grid > section.solution2 {
+                background-color: #a0c35a;
+            }
 
-        h1 {
-            font-weight: normal;
-            font-size: 20px;
-        }
+            #grid > section.solution3 {
+                background-color: #b0c4ef;
+            }
 
-        #mistakes {
-            margin-top: 10px;
-            margin-bottom: 10px;
-        }
+            #grid > section.solution4 {
+                background-color: #ba81c5;
+            }
 
-        #submitButton.disabled {
-            border-radius: 32px;
-            font-size: 16px;
-            min-width: 6em;
-            font-weight: 600;
-            padding: 10px;
-            background-color: white;
-        }
+            #grid div.highlighted {
+                background: #5a594e;
+                color: white;
+            }
 
-        #submitButton.enabled {
-            border-radius: 32px;
-            font-size: 16px;
-            min-width: 6em;
-            font-weight: 600;
-            padding: 10px;
-            background-color: black;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
-        #toast{
-          visibility: hidden;
-          min-width: 250px;
-          margin-left: -125px;
-          background-color: #333;
-          color: #fff;
-          text-align: center;
-          border-radius: 2px;
-          padding: 16px;
-          position: fixed;
-          z-index: 1;
-          left: 50%;
-          bottom: 30px;
-          font-size: 17px;
-        }
-    </style>
-</head>
+            h1 {
+                font-weight: normal;
+                font-size: 20px;
+            }
 
-    <h1>Create four groups of four!</h1>
-    <div id="grid">
-        <% for (let i=0; i < words.length; i++) { %>
-            <div><%= words[i].content %></div>
+            #mistakes,
+            #name {
+                margin-top: 10px;
+                margin-bottom: 10px;
+            }
+
+            #name input {
+                /* 16px stops iOS zooming in when the field is focused */
+                font-size: 16px;
+                width: 10em;
+            }
+
+            #scoreboard {
+                list-style: none;
+                padding: 0;
+                margin: 0 0 10px;
+                text-align: center;
+            }
+
+            #scoreboard li.away {
+                opacity: 0.5;
+            }
+
+            #submitButton,
+            #resetButton {
+                border-radius: 32px;
+                font-size: 16px;
+                min-width: 6em;
+                font-weight: 600;
+                padding: 10px;
+            }
+
+            #submitButton:disabled {
+                background-color: white;
+            }
+
+            #submitButton:enabled,
+            #resetButton {
+                background-color: black;
+                color: white;
+                border: none;
+                cursor: pointer;
+            }
+
+            #resetButton {
+                margin-top: 10px;
+            }
+
+            #resetButton[hidden] {
+                display: none;
+            }
+
+            #toast {
+                visibility: hidden;
+                min-width: 250px;
+                margin-left: -125px;
+                background-color: #333;
+                color: #fff;
+                text-align: center;
+                border-radius: 2px;
+                padding: 16px;
+                position: fixed;
+                z-index: 1;
+                left: 50%;
+                bottom: 30px;
+                font-size: 17px;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Create four groups of four!</h1>
+        <div id="grid">
+            <% for (let i=0; i < words.length; i++) { %>
+            <div data-solution="<%= words[i].solutionNo %>">
+                <%= words[i].content %>
+            </div>
+            <% } %>
+        </div>
+
+        <% for (let i=0; i < categories.length; i++) { %>
+        <template id="solution<%= i+1 %>">
+            <section class="solution<%= i+1 %>">
+                <h3><%= categories[i].title %></h3>
+                <p>
+                    <%= categories[i].cards.map(card => card.content).join(", ")
+                    %>
+                </p>
+            </section>
+        </template>
         <% } %>
-    </div>
 
+        <div id="mistakes">Mistakes remaining: <span>4</span></div>
+        <button id="submitButton" disabled type="button">Try it!</button>
+        <button id="resetButton" hidden type="button">Play again</button>
+        <label id="name">Name: <input id="nameInput" maxlength="20" /></label>
+        <ol id="scoreboard"></ol>
+        <div id="toast"></div>
 
-    <% for (let i=0; i < categories.length; i++) { %>
-    <template id="solution<%= i+1 %>">
-        <section class="solution<%= i+1 %>">
-            <h3><%= categories[i].title %></h3>
-            <p><%= categories[i].cards.map(card => card.content).join(", ") %></p>
-        </section>
-    </template>
-    <% } %>
-
-    <div id="mistakes"> Mistakes remaining: <span>4</span></div>
-    <button id="submitButton" class="disabled" disabled type="submit">Try it!</button>
-    <div id="toast"></div>
-
-    </body>
-
-    <script src="/socket.io/socket.io.js"></script>
-    <script>
-        var socket = io();
-        socket.on('solution', (data) => {
-            console.log(data)
-            // displaySolution(data) is we would rather the same appears on the losing opponent's screen we can do this instead otherwise just make the tiles disappear
-            const cells = Array.from(document.querySelectorAll("#grid div"));
-            const solutionTemplate = document.getElementById(`solution${data.solutionNo}`)
-            const solution = solutionTemplate.content.querySelector("section p").innerText
-            let words = new Set(solution.split(", "))
-            for (const cell of cells) {
-                if (words.has(cell.innerText)) {
-                    cell.style.display = 'none'
-                    cell.classList.add('solved');
-                    // in case the opponent's highlighted cells are part of the solution we need to clear them otherwise the highlighted state is incorrect
-                    if (cell.classList.contains("highlighted")) {
-                      cell.classList.remove("highlighted");
-                    }
-                  }
+        <script src="/socket.io/socket.io.js"></script>
+        <script>
+            // A stable id per browser lets the server restore your score and
+            // mistakes after a refresh. randomUUID needs https (or localhost),
+            // so fall back to Math.random when playing over plain http on a LAN.
+            function randomId() {
+                return window.crypto?.randomUUID
+                    ? crypto.randomUUID()
+                    : Math.random().toString(36).slice(2) +
+                          Date.now().toString(36);
             }
-            showToast(data.text);
-        })
-        const grid = document.getElementById("grid");
-        let mistakesRemaining = 4;
-        let numberSolved = 0;
-        function delay(ms) {
-            return new Promise((resolve) => setTimeout(resolve, ms));
-        }
+            let playerId = localStorage.getItem("playerId");
+            if (!playerId) {
+                playerId = randomId();
+                localStorage.setItem("playerId", playerId);
+            }
+            let playerName = localStorage.getItem("playerName");
+            if (!playerName) {
+                playerName = `Player ${Math.floor(Math.random() * 900) + 100}`;
+                localStorage.setItem("playerName", playerName);
+            }
 
-        async function shake(cells) {
-          for (const cell of cells) {
-            cell.animate([
-              {top: '-10px'}
-            ], {
-              duration: 300,
+            const socket = io({
+                query: { date: "<%= date %>", playerId, name: playerName },
             });
-            await delay(50);
-          }
-          return delay(300);
-        }
 
-        async function animateSwap(from, to) {
-            const x1 = from.offsetLeft;
-            const y1 = from.offsetTop;
-            const x2 = to.offsetLeft;
-            const y2 = to.offsetTop;
-            from.style.top = `${y2 - y1}px`;
-            from.style.left = `${x2 - x1}px`;
-            to.style.top = `${y1 - y2}px`;
-            to.style.left = `${x1 - x2}px`;
-            return new Promise(resolve => {
-              setTimeout(() => {
-                  // After the animation has played, we actually swap the elements around in the DOM
-                  // so that the DOM order matches the new visual order.
-                  to.style.left = "0px";
-                  to.style.top = "0px";
-                  from.style.left = "0px";
-                  from.style.top = "0px";
-                  const parent = from.parentNode;
-                  const sibling =
-                      from.nextSibling === to ? from : from.nextSibling;
-
-                  to.parentNode.insertBefore(from, to);
-                  parent.insertBefore(to, sibling);
-                  resolve();
-              }, 800);
-            })
-        }
-
-        async function showToast(msg) {
-          var toast = document.getElementById("toast");
-          toast.innerText = msg;
-          toast.style.visibility = "visible";
-
-          const fadeIn = toast.animate([
-            { transform: 'translateY(30px)', opacity: 0 },
-            { transform: 'translateY(0)', opacity: 1 }
-          ], {
-            duration: 500,
-            easing: "ease-out",
-          });
-          await fadeIn.finished;
-          await delay(3000);
-          const fadeOut = toast.animate([
-             { transform: 'translateY(0)', opacity: 1 },
-             { transform: 'translateY(30px)', opacity: 0 }
-           ], {
-             duration: 500,
-             easing: "ease-in"
-           });
-          await fadeOut.finished;
-          toast.style.visibility = "hidden";
-        }
-
-        const allAnswers = [
-          <% for (let i=0; i < categories.length; i++) { %>
-          {
-            answer: new Set("<%= categories[i].cards.map(cat => cat.content).join(',') %>".split(',')),
-          },
-          <% } %>
-        ];
-
-        function noOfHighlightedCells() {
-            return document.querySelectorAll(".highlighted").length;
-        }
-
-        const submitButton = document.getElementById("submitButton");
-        submitButton.addEventListener("click", () => {
-            tryWords();
-        });
-        grid.addEventListener("click", (e) => {
-            const cell = e.target;
-            if (cell.id == "grid") {
-                // we don't want to process clicks that happen on the entire grid (e.g. when clicking inbetween grid cells)
-                return;
-            }
-            if (cell.classList.contains("highlighted")) {
-                cell.classList.remove("highlighted");
-            } else if (noOfHighlightedCells() < 4) {
-                cell.classList.add("highlighted");
-            }
-
-            if (noOfHighlightedCells() == 4) {
-              submitButton.classList.remove("disabled");
-              submitButton.classList.add("enabled");
-              submitButton.disabled = false;
-            } else {
-              submitButton.classList.remove("enabled");
-              submitButton.classList.add("disabled");
-              submitButton.disabled = true;
-            }
-        });
-
-        async function displaySolution(solutionNumber) {
-          const highlighted = document.querySelectorAll("#grid div.highlighted");
-          for (const cell of highlighted) {
-            cell.style.display = 'none'
-            cell.classList.add('solved');
-            cell.classList.remove("highlighted");
-          }
-
-          let cellWeWantToInsertSolutionBefore;
-          const cells = document.querySelectorAll("#grid div");
-          for (const cell of cells) {
-            if (!cell.classList.contains("solved")) {
-              cellWeWantToInsertSolutionBefore = cell;
-              break;
-            }
-          }
-
-          if ("content" in document.createElement("template")) {
             const grid = document.getElementById("grid");
-            const template = document.querySelector(`#solution${solutionNumber}`);
-            const clone = template.content.cloneNode(true);
-            grid.insertBefore(clone, cellWeWantToInsertSolutionBefore);
-          }
-          const solution = document.querySelector(`#grid section.solution${solutionNumber}`)
-            solution.style.display = 'block';
-            solution.animate([{transform: 'scale(1, 1)'}, {transform: 'scale(1.2, 0.9)'}, {transform: 'scale(1, 1)'}], {
-              duration: 300
-            })
-        }
-        let numbersToWords = ["one", "two", "three", "four"];
-        async function tryWords() {
-            const guess = new Set();
-            const highlighted = Array.from(
-                document.querySelectorAll("#grid div.highlighted"),
-            );
-            await shake(highlighted);
-            for (const cell of highlighted) {
-                guess.add(cell.innerText);
-            }
-            let unsolvedTopRow = [];
-            let cells = Array.from(document.querySelectorAll("#grid div"));
-            for (const cell of cells) {
-              if (!cell.classList.contains("solved")) {
-                unsolvedTopRow.push(cell);
-                if (unsolvedTopRow.length == 4) {
-                  break
-                }
-              }
-            }
-            let correct = false;
-            let solutionNumber = 1;
-            for (const { answer } of allAnswers) {
-                if (answer.symmetricDifference(guess).size === 0) {
-                    correct = true;
-                    // Move all the correctly highlighted cells into the first row,
-                    // swapping with existing cells as needed.
-                    let swaps = [];
-                    let solvedCells = [];
-                    for (const cell of unsolvedTopRow) {
-                        if (
-                            !cell.classList.contains("highlighted") && !cell.classList.contains("solved")
-                        ) {
-                            swaps.push(animateSwap(cell, highlighted.pop()));
-                        }
-                      }
-                    await Promise.all(swaps);
-                    displaySolution(solutionNumber);
-                    let txtToSend = `That's ${numbersToWords[numberSolved]}!`
-                    numberSolved++;
-                    if (numberSolved == 3) {
-                      showToast("You've won!")
-                    } else if (numberSolved == 4) {
-                      showToast("You've won!")
-                      txtToSend += ` And that's a drubbing!!!`;
-                    }
-                    let data = {text: txtToSend, solutionNo: solutionNumber, noSolved: numberSolved};
-                    socket.emit('solved', data);
-                    // once we are done with the animation
-                    break;
-                }
-                solutionNumber++;
-            }
-            if (!correct) {
-                mistakesRemaining--;
-                const remaining = document.querySelector("#mistakes span");
-                remaining.innerText = mistakesRemaining;
-                if (mistakesRemaining == 0) {
-                    showToast("You've used up all your turns")
-                    const cells = Array.from(document.querySelectorAll("#grid div"));
-                    for (const cell of cells) {
-                      cell.style.display = 'none';
-                    }
+            const submitButton = document.getElementById("submitButton");
+            const resetButton = document.getElementById("resetButton");
+            const nameInput = document.getElementById("nameInput");
 
-                  for (let i = 1; i <= 4; i++) {
-                    displaySolution(i);
-                  }
+            // Latest snapshot from the server. While our own guess is animating
+            // we hold off rendering it, so tiles don't disappear mid-swap.
+            let latestState = null;
+            let busy = false;
+            let outOfMistakes = false;
+            let hasRendered = false;
+            let announcedWin = false;
+            let announcedGameOver = false;
+
+            nameInput.value = playerName;
+            nameInput.addEventListener("change", () => {
+                playerName = nameInput.value.trim().slice(0, 20) || playerName;
+                nameInput.value = playerName;
+                localStorage.setItem("playerName", playerName);
+                // Keep the name if socket.io reconnects.
+                socket.io.opts.query.name = playerName;
+                socket.emit("rename", playerName);
+            });
+
+            socket.on("state", (state) => {
+                latestState = state;
+                if (!busy) {
+                    render();
+                }
+            });
+            socket.on("solution", ({ text }) => showToast(text));
+            // The server restarted or the game was reset, so start afresh.
+            socket.on("reload", () => location.reload());
+            socket.on("reset", () => location.reload());
+
+            resetButton.addEventListener("click", () => socket.emit("reset"));
+
+            function render() {
+                const state = latestState;
+                if (!state) {
+                    return;
+                }
+                const me = state.players.find((p) => p.id === playerId);
+
+                for (const { solutionNo, by } of state.solved) {
+                    if (hasBanner(solutionNo)) {
+                        continue;
+                    }
+                    if (by === playerId) {
+                        // e.g. after a refresh
+                        displaySolution(solutionNo);
+                    } else {
+                        // Opponent's group: just make the tiles disappear.
+                        for (const cell of cellsForSolution(solutionNo)) {
+                            cell.classList.add("solved");
+                            // in case our highlighted cells are part of the solution we need to clear them otherwise the highlighted state is incorrect
+                            cell.classList.remove("highlighted");
+                        }
+                    }
+                }
+
+                const mistakesRemaining = me ? me.mistakesRemaining : 4;
+                document.querySelector("#mistakes span").innerText =
+                    mistakesRemaining;
+                if (mistakesRemaining === 0 && !outOfMistakes) {
+                    outOfMistakes = true;
+                    showToast("You've used up all your turns");
+                    for (let i = 1; i <= 4; i++) {
+                        if (!hasBanner(i)) {
+                            displaySolution(i);
+                        }
+                    }
+                }
+
+                renderScoreboard(state);
+                announceResults(state, me);
+                resetButton.hidden = !state.over;
+                hasRendered = true;
+                updateSubmitButton();
+            }
+
+            function renderScoreboard(state) {
+                const players = state.players
+                    // Hide people who popped in and left without scoring.
+                    .filter((p) => p.connected || p.score > 0)
+                    .sort((a, b) => b.score - a.score);
+                document.getElementById("scoreboard").replaceChildren(
+                    ...players.map((p) => {
+                        const li = document.createElement("li");
+                        li.textContent = `${p.name}${p.id === playerId ? " (you)" : ""}: ${p.score}`;
+                        if (p.mistakesRemaining === 0) {
+                            li.textContent += " (out of guesses)";
+                        }
+                        li.classList.toggle("away", !p.connected);
+                        return li;
+                    }),
+                );
+            }
+
+            function announceResults(state, me) {
+                const myScore = me ? me.score : 0;
+                const others = state.players.filter((p) => p.id !== playerId);
+                const bestOther = Math.max(0, ...others.map((p) => p.score));
+                const remaining = 4 - state.solved.length;
+
+                // Announce as soon as nobody can catch up.
+                if (!announcedWin && myScore > bestOther + remaining) {
+                    announcedWin = true;
+                    // Don't repeat it after a refresh.
+                    if (hasRendered && !state.over) {
+                        showToast("You've won!");
+                    }
+                }
+
+                if (state.over && !announcedGameOver) {
+                    announcedGameOver = true;
+                    const top = Math.max(...state.players.map((p) => p.score));
+                    const leaders = state.players.filter(
+                        (p) => p.score === top,
+                    );
+                    if (leaders.length === 1 && myScore === top) {
+                        showToast("Game over, you won!");
+                    } else if (leaders.length === 1) {
+                        showToast(`Game over, ${leaders[0].name} won`);
+                    } else if (myScore === top) {
+                        showToast("Game over, it's a draw");
+                    } else {
+                        showToast(
+                            `Game over, ${leaders.map((p) => p.name).join(" & ")} drew`,
+                        );
+                    }
                 }
             }
-        }
-    </script>
-</body>
+
+            function delay(ms) {
+                return new Promise((resolve) => setTimeout(resolve, ms));
+            }
+
+            async function shake(cells) {
+                for (const cell of cells) {
+                    cell.animate([{ top: "-10px" }], {
+                        duration: 300,
+                    });
+                    await delay(50);
+                }
+                return delay(300);
+            }
+
+            async function animateSwap(from, to) {
+                const x1 = from.offsetLeft;
+                const y1 = from.offsetTop;
+                const x2 = to.offsetLeft;
+                const y2 = to.offsetTop;
+                from.style.top = `${y2 - y1}px`;
+                from.style.left = `${x2 - x1}px`;
+                to.style.top = `${y1 - y2}px`;
+                to.style.left = `${x1 - x2}px`;
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        // After the animation has played, we actually swap the elements around in the DOM
+                        // so that the DOM order matches the new visual order.
+                        to.style.left = "0px";
+                        to.style.top = "0px";
+                        from.style.left = "0px";
+                        from.style.top = "0px";
+                        const parent = from.parentNode;
+                        const sibling =
+                            from.nextSibling === to ? from : from.nextSibling;
+
+                        to.parentNode.insertBefore(from, to);
+                        parent.insertBefore(to, sibling);
+                        resolve();
+                    }, 800);
+                });
+            }
+
+            // Each new toast replaces the current one; the id stops an older
+            // toast's timer from hiding a newer message part way through.
+            let toastId = 0;
+            async function showToast(msg) {
+                const id = ++toastId;
+                const toast = document.getElementById("toast");
+                toast.getAnimations().forEach((a) => a.cancel());
+                toast.innerText = msg;
+                toast.style.visibility = "visible";
+
+                const fadeIn = toast.animate(
+                    [
+                        { transform: "translateY(30px)", opacity: 0 },
+                        { transform: "translateY(0)", opacity: 1 },
+                    ],
+                    {
+                        duration: 500,
+                        easing: "ease-out",
+                    },
+                );
+                await fadeIn.finished.catch(() => {});
+                await delay(3000);
+                if (id !== toastId) return;
+                const fadeOut = toast.animate(
+                    [
+                        { transform: "translateY(0)", opacity: 1 },
+                        { transform: "translateY(30px)", opacity: 0 },
+                    ],
+                    {
+                        duration: 500,
+                        easing: "ease-in",
+                    },
+                );
+                await fadeOut.finished.catch(() => {});
+                if (id !== toastId) return;
+                toast.style.visibility = "hidden";
+            }
+
+            function cellsForSolution(solutionNumber) {
+                return Array.from(
+                    grid.querySelectorAll(
+                        `#grid > div[data-solution="${solutionNumber}"]`,
+                    ),
+                );
+            }
+
+            function hasBanner(solutionNumber) {
+                return !!grid.querySelector(
+                    `section.solution${solutionNumber}`,
+                );
+            }
+
+            function highlightedCells() {
+                return Array.from(
+                    grid.querySelectorAll("#grid > div.highlighted"),
+                );
+            }
+
+            function isLocked() {
+                return busy || outOfMistakes || !!latestState?.over;
+            }
+
+            function updateSubmitButton() {
+                submitButton.disabled =
+                    isLocked() || highlightedCells().length !== 4;
+            }
+
+            submitButton.addEventListener("click", () => {
+                tryWords();
+            });
+
+            grid.addEventListener("click", (e) => {
+                // Only tiles are selectable (not solved banners or the gaps between tiles).
+                const cell = e.target.closest("#grid > div");
+                if (!cell || cell.classList.contains("solved") || isLocked()) {
+                    return;
+                }
+                if (cell.classList.contains("highlighted")) {
+                    cell.classList.remove("highlighted");
+                } else if (highlightedCells().length < 4) {
+                    cell.classList.add("highlighted");
+                }
+                updateSubmitButton();
+            });
+
+            function displaySolution(solutionNumber) {
+                for (const cell of cellsForSolution(solutionNumber)) {
+                    cell.classList.add("solved");
+                    cell.classList.remove("highlighted");
+                }
+
+                const firstUnsolved = grid.querySelector(
+                    "#grid > div:not(.solved)",
+                );
+                const template = document.getElementById(
+                    `solution${solutionNumber}`,
+                );
+                const solution =
+                    template.content.firstElementChild.cloneNode(true);
+                grid.insertBefore(solution, firstUnsolved);
+                solution.animate(
+                    [
+                        { transform: "scale(1, 1)" },
+                        { transform: "scale(1.2, 0.9)" },
+                        { transform: "scale(1, 1)" },
+                    ],
+                    {
+                        duration: 300,
+                    },
+                );
+            }
+
+            async function revealSolution(solutionNumber, highlighted) {
+                // Move the correctly highlighted cells into the first unsolved row,
+                // swapping with whatever is there.
+                const unsolvedTopRow = Array.from(
+                    grid.querySelectorAll("#grid > div:not(.solved)"),
+                ).slice(0, 4);
+                const toMoveUp = highlighted.filter(
+                    (cell) => !unsolvedTopRow.includes(cell),
+                );
+                const swaps = unsolvedTopRow
+                    .filter((cell) => !cell.classList.contains("highlighted"))
+                    .map((cell) => animateSwap(cell, toMoveUp.pop()));
+                await Promise.all(swaps);
+                displaySolution(solutionNumber);
+            }
+
+            // The server checks the guess, so it decides who solved a group
+            // first and keeps track of scores and mistakes.
+            function sendGuess(words) {
+                return new Promise((resolve) => {
+                    socket
+                        .timeout(5000)
+                        .emit("guess", { words }, (err, res) =>
+                            resolve(err ? { result: "error" } : res),
+                        );
+                });
+            }
+
+            async function tryWords() {
+                const highlighted = highlightedCells();
+                if (isLocked() || highlighted.length !== 4) {
+                    return;
+                }
+                busy = true;
+                updateSubmitButton();
+                try {
+                    const words = highlighted.map((cell) =>
+                        cell.textContent.trim(),
+                    );
+                    const [res] = await Promise.all([
+                        sendGuess(words),
+                        shake(highlighted),
+                    ]);
+                    switch (res.result) {
+                        case "correct":
+                            await revealSolution(res.solutionNo, highlighted);
+                            break;
+                        case "wrong":
+                            if (res.oneAway) {
+                                showToast("One away...");
+                            }
+                            break;
+                        case "repeat":
+                            showToast("Already guessed!");
+                            break;
+                        case "taken":
+                            // The server's state update will hide these tiles.
+                            showToast("Too slow, someone beat you to it!");
+                            break;
+                        default:
+                            showToast(
+                                "Couldn't check that guess, please try again",
+                            );
+                    }
+                } finally {
+                    busy = false;
+                    render();
+                    updateSubmitButton();
+                }
+            }
+        </script>
+    </body>
+</html>
