@@ -12,7 +12,8 @@
             }
             #grid {
                 display: grid;
-                grid-template-columns: 87px 87px 87px 87px;
+                /* shrink on very narrow phones rather than overflow */
+                grid-template-columns: repeat(4, minmax(0, 87px));
                 gap: 5px;
             }
 
@@ -23,8 +24,14 @@
             #grid > div {
                 border-radius: 5px;
                 background-color: #efefe6;
-                padding-top: 1em;
-                padding-bottom: 1em;
+                /* fixed height + centring so every tile lines up, whether the
+                   word takes one line or two */
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 64px;
+                padding: 0 4px;
+                line-height: 1.2;
                 color: black;
                 font-weight: bold;
                 text-align: center;
@@ -153,6 +160,18 @@
                 bottom: 30px;
                 font-size: 17px;
             }
+
+            /* bigger tiles on tablets/desktops; must come after the base tile styles */
+            @media (min-width: 540px) {
+                #grid {
+                    grid-template-columns: repeat(4, minmax(0, 120px));
+                    gap: 8px;
+                }
+                #grid > div {
+                    height: 76px;
+                    font-size: 16px;
+                }
+            }
         </style>
     </head>
     <body>
@@ -233,6 +252,25 @@
                 socket.io.opts.query.name = playerName;
                 socket.emit("rename", playerName);
             });
+
+            // Shrink the text on tiles whose word doesn't fit (e.g. a single
+            // long word like TYPEWRITER, which can't wrap onto two lines).
+            function fitTileText() {
+                for (const cell of grid.querySelectorAll("#grid > div")) {
+                    cell.style.fontSize = "";
+                    let size = parseFloat(getComputedStyle(cell).fontSize);
+                    while (
+                        size > 8 &&
+                        (cell.scrollWidth > cell.clientWidth ||
+                            cell.scrollHeight > cell.clientHeight)
+                    ) {
+                        size -= 0.5;
+                        cell.style.fontSize = `${size}px`;
+                    }
+                }
+            }
+            fitTileText();
+            window.addEventListener("resize", fitTileText);
 
             socket.on("state", (state) => {
                 latestState = state;
